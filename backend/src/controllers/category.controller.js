@@ -3,22 +3,9 @@ const { ApiError } = require('../utils/ApiError');
 const { ApiResponse } = require('../utils/ApiResponse');
 const { asyncHandler } = require('../utils/asyncHandler');
 
-const sampleCategories = [
-  { _id: 'cat-1', name: 'Executive Kits', description: 'Curated luxury hampers for board members and leadership', productCount: 14, status: 'Active' },
-  { _id: 'cat-2', name: 'Drinkware', description: 'Double-walled insulated bottles and copper-lined mugs', productCount: 18, status: 'Active' },
-  { _id: 'cat-3', name: 'Tech Gadgets', description: 'Wireless charging stations, ANC headphones & power hubs', productCount: 22, status: 'Active' },
-  { _id: 'cat-4', name: 'Desk Accessories', description: 'Sustainable wood organizers, brass pen holders and planners', productCount: 16, status: 'Active' },
-  { _id: 'cat-5', name: 'Festive Hampers', description: 'Artisanal festive collections with dry fruits & brass diyas', productCount: 12, status: 'Active' },
-];
-
-let inMemoryCategories = [...sampleCategories];
-
 const getCategories = asyncHandler(async (req, res) => {
-  try {
-    const list = await Category.find().sort({ createdAt: -1 });
-    if (list && list.length > 0) return res.status(200).json(new ApiResponse(200, list, 'Categories fetched'));
-  } catch (err) {}
-  return res.status(200).json(new ApiResponse(200, inMemoryCategories, 'Categories fetched'));
+  const list = await Category.find().sort({ createdAt: -1 });
+  return res.status(200).json(new ApiResponse(200, list, 'Categories fetched'));
 });
 
 const createCategory = asyncHandler(async (req, res) => {
