@@ -99,7 +99,7 @@ export default function TrustedBrands() {
               <div>
                 <Quote className="w-5 h-5 text-[#c5b99f]/70 mb-2" />
                 <p className="text-xs sm:text-sm text-white/95 leading-relaxed italic font-sans min-h-[42px]">
-                  &ldquo;{current.quote}&rdquo;
+                  &ldquo;{current?.quote || ""}&rdquo;
                 </p>
               </div>
 
@@ -107,20 +107,22 @@ export default function TrustedBrands() {
               <div className="flex items-center justify-between pt-3 mt-2 border-t border-white/10">
                 <div className="flex items-center gap-3">
                   <div className="relative w-8 h-8 rounded-full overflow-hidden border border-white/40 bg-[#faf6ee] shrink-0">
-                    <Image
-                      src={current.avatar}
-                      alt={current.author}
-                      title={current.author}
-                      fill
-                      className="object-cover"
-                    />
+                    {current?.avatar && (
+                      <Image
+                        src={current.avatar}
+                        alt={current?.author || "Reviewer"}
+                        title={current?.author || "Reviewer"}
+                        fill
+                        className="object-cover"
+                      />
+                    )}
                   </div>
                   <div>
                     <h5 className="text-xs sm:text-sm font-semibold text-white leading-tight">
-                      {current.author}
+                      {current?.author || ""}
                     </h5>
                     <p className="text-[11px] text-white/60 mt-0.5">
-                      {current.company}
+                      {current?.company || ""}
                     </p>
                   </div>
                 </div>
