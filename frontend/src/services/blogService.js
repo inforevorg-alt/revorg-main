@@ -96,61 +96,7 @@ export const blogService = {
       const stored = localStorage.getItem('revorg_blogs');
       if (stored) return JSON.parse(stored);
     } catch {}
-    return [
-      {
-        _id: 'blog-101',
-        title: 'Top 10 Corporate Gifting Trends Shaping 2026',
-        slug: 'top-10-corporate-gifting-trends-2026',
-        excerpt: 'Explore how sustainable materials, hyper-personalized welcome kits, and luxury executive swag are redefining workplace culture in 2026.',
-        content: `
-          <h2>The Shift Towards Sustainable Luxury</h2>
-          <p>Corporate gifting is no longer about generic branded pens or standard coffee mugs. Modern enterprises recognize that gifts reflect brand ethos and company culture. In 2026, sustainable materials such as recycled ocean plastics, FSC-certified organic bamboo, and vegan leather are dominating executive choices.</p>
-          <h2>Hyper-Personalized Onboarding Welcome Kits</h2>
-          <p>Remote and hybrid onboarding experiences require deliberate touchpoints. Custom welcome boxes featuring laser-debossed employee names, personalized welcome notes, and high-performance ANC audio gear significantly elevate day-one engagement.</p>
-        `,
-        coverImage: '/images/hero/hero-banner-main.jpg',
-        category: 'Trends & Insights',
-        tags: ['Corporate Gifting', 'Trends 2026', 'Welcome Kits'],
-        readTime: '4 min read',
-        status: 'Published',
-        featured: true,
-        createdAt: '2026-11-20T10:00:00Z',
-      },
-      {
-        _id: 'blog-102',
-        title: 'The Psychology of High-Impact Employee Welcome Kits',
-        slug: 'psychology-of-high-impact-employee-welcome-kits',
-        excerpt: 'How day-one onboarding gifts boost employee retention, foster company loyalty, and drive social sharing on LinkedIn.',
-        content: `
-          <h2>First Impressions Matter More Than Ever</h2>
-          <p>The first 30 days of an employee's journey dictate their long-term commitment. Receiving a premium, unboxing-worthy welcome kit on day one creates an immediate sense of belonging and pride.</p>
-        `,
-        coverImage: '/images/categories/gift-boxes-hd.png',
-        category: 'Employee Experience',
-        tags: ['Onboarding', 'Employee Retention'],
-        readTime: '5 min read',
-        status: 'Published',
-        featured: false,
-        createdAt: '2026-11-15T12:30:00Z',
-      },
-      {
-        _id: 'blog-103',
-        title: 'Luxury Executive Hampers: How to Impress Key Clients & Partners',
-        slug: 'luxury-executive-hampers-impress-key-clients',
-        excerpt: 'Proven strategies for curating bespoke VIP gifting hampers that strengthen strategic B2B relationships without feeling transactional.',
-        content: `
-          <h2>Moving Beyond Transactional Swag</h2>
-          <p>When gifting C-suite executives and enterprise clients, subtle sophistication always outperforms loud, oversized brand logos.</p>
-        `,
-        coverImage: '/images/products/insulated-bottle-hd.png',
-        category: 'Executive Gifting',
-        tags: ['Client Gifting', 'B2B Relationships'],
-        readTime: '3 min read',
-        status: 'Published',
-        featured: false,
-        createdAt: '2026-11-10T09:15:00Z',
-      },
-    ];
+    return [];
   },
 
   saveLocalBlogs(list) {

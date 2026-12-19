@@ -94,6 +94,11 @@ export default function CategoriesSection() {
               </Link>
             );
           })}
+          {categories.length === 0 && (
+            <div className="col-span-full py-12 text-center text-sm text-[#77766d] bg-white/60 rounded-2xl border border-[#e4ddcf]">
+              No categories found
+            </div>
+          )}
         </div>
 
         {/* Bottom CTA Button: Explore All Categories */}

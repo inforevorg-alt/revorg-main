@@ -72,14 +72,20 @@ export default function PopularProducts({ onQuoteClick }) {
             className="flex items-stretch gap-4 overflow-x-auto scrollbar-none py-2 px-1 scroll-smooth"
             style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
           >
-            {products.map((product) => (
-              <div
-                key={product.id}
-                className="product-card-item shrink-0 w-[180px] sm:w-[210px] md:w-[230px]"
-              >
-                <ProductCard product={product} onQuoteClick={onQuoteClick} />
+            {products.length === 0 ? (
+              <div className="w-full py-12 text-center text-sm text-[#77766d] bg-white/60 rounded-2xl border border-[#e4ddcf]">
+                No products found
               </div>
-            ))}
+            ) : (
+              products.map((product) => (
+                <div
+                  key={product.id}
+                  className="product-card-item shrink-0 w-[180px] sm:w-[210px] md:w-[230px]"
+                >
+                  <ProductCard product={product} onQuoteClick={onQuoteClick} />
+                </div>
+              ))
+            )}
           </div>
         </div>
 
