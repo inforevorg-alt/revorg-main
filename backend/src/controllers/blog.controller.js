@@ -98,13 +98,8 @@ const slugify = (text) =>
 
 // Public: Get all published blogs
 const getPublicBlogs = asyncHandler(async (req, res) => {
-  try {
-    const dbBlogs = await Blog.find({ status: 'Published' }).sort({ createdAt: -1 });
-    if (dbBlogs && dbBlogs.length > 0) {
-      return res.status(200).json(new ApiResponse(200, dbBlogs, 'Blogs fetched'));
-    }
-  } catch (err) {}
-  return res.status(200).json(new ApiResponse(200, inMemoryBlogs.filter(b => b.status === 'Published'), 'Blogs fetched'));
+  const dbBlogs = await Blog.find({ status: 'Published' }).sort({ createdAt: -1 });
+  return res.status(200).json(new ApiResponse(200, dbBlogs, 'Blogs fetched'));
 });
 
 // Public: Get single blog by slug

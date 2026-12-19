@@ -14,11 +14,8 @@ const sampleEnquiries = [
 let inMemoryEnquiries = [...sampleEnquiries];
 
 const getEnquiries = asyncHandler(async (req, res) => {
-  try {
-    const list = await Enquiry.find().sort({ createdAt: -1 });
-    if (list && list.length > 0) return res.status(200).json(new ApiResponse(200, list, 'Enquiries fetched'));
-  } catch (err) {}
-  return res.status(200).json(new ApiResponse(200, inMemoryEnquiries, 'Enquiries fetched'));
+  const list = await Enquiry.find().sort({ createdAt: -1 });
+  return res.status(200).json(new ApiResponse(200, list, 'Enquiries fetched'));
 });
 
 const createEnquiry = asyncHandler(async (req, res) => {
