@@ -15,47 +15,32 @@ const cookieOptions = {
 const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
 
-  let admin = null;
-  try {
-    admin = await Admin.findOne({ email: email.toLowerCase() });
-  } catch (err) {
-    console.warn('[Auth Controller] Database query fallback:', err.message);
+  if (!email || !password) {
+    throw new ApiError(400, 'Email and password are required');
   }
 
-  // Graceful fallback if database connection is pending or demo credentials are used
-  const isMasterCredential =
-    email.toLowerCase() === env.ADMIN.EMAIL.toLowerCase() &&
-    password === env.ADMIN.PASSWORD;
+  const admin = await Admin.findOne({ email: email.toLowerCase() });
 
-  if (!admin && !isMasterCredential) {
+  if (!admin || !admin.isActive) {
     throw new ApiError(401, 'Invalid email or password credentials');
   }
 
-  let isMatch = false;
-  if (admin) {
-    isMatch = await admin.comparePassword(password);
-  }
-  if (!isMatch && isMasterCredential) {
-    isMatch = true;
-  }
-
+  const isMatch = await admin.comparePassword(password);
   if (!isMatch) {
     throw new ApiError(401, 'Invalid email or password credentials');
   }
 
   const tokenPayload = {
-    id: admin?._id || 'revorg_master_admin_id',
-    name: admin?.name || env.ADMIN.NAME,
-    email: admin?.email || env.ADMIN.EMAIL,
-    role: admin?.role || 'superadmin',
+    id: admin._id,
+    name: admin.name,
+    email: admin.email,
+    role: admin.role,
   };
 
   const token = generateToken(tokenPayload);
 
-  if (admin) {
-    admin.lastLogin = new Date();
-    await admin.save({ validateBeforeSave: false }).catch(() => {});
-  }
+  admin.lastLogin = new Date();
+  await admin.save({ validateBeforeSave: false }).catch(() => {});
 
   return res
     .status(200)

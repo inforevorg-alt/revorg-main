@@ -14,7 +14,7 @@ const env = {
   PORT: parseInt(process.env.PORT, 10) || 5000,
   FRONTEND_URL: process.env.FRONTEND_URL || 'http://localhost:3000',
   MONGODB_URI: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/revorg',
-  JWT_SECRET: process.env.JWT_SECRET || 'revorg_enterprise_super_secret_jwt_key_2026_secured',
+  JWT_SECRET: process.env.JWT_SECRET,
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '1d',
   COOKIE_NAME: process.env.COOKIE_NAME || 'revorg_admin_session',
   CLOUDINARY: {
@@ -22,11 +22,6 @@ const env = {
     API_KEY: process.env.CLOUDINARY_API_KEY,
     API_SECRET: process.env.CLOUDINARY_API_SECRET,
     FOLDER: process.env.CLOUDINARY_FOLDER || 'revorg'
-  },
-  ADMIN: {
-    NAME: process.env.ADMIN_NAME || 'REVORG Master Admin',
-    EMAIL: process.env.ADMIN_EMAIL || 'admin@revorg.com',
-    PASSWORD: process.env.ADMIN_PASSWORD || 'admin123@REVORG'
   }
 };
 

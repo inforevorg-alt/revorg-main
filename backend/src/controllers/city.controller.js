@@ -209,30 +209,10 @@ const delhiNcrCities = [
 
 let inMemoryCities = [...delhiNcrCities];
 
-// Auto-seed in MongoDB if empty
-const seedDatabaseIfEmpty = async () => {
-  try {
-    const count = await City.countDocuments();
-    if (count === 0) {
-      await City.insertMany(delhiNcrCities.map(c => {
-        const { _id, ...rest } = c;
-        return rest;
-      }));
-    }
-  } catch (err) {
-    console.error('Seed error:', err);
-  }
-};
-seedDatabaseIfEmpty();
-
+// Auto-seed disabled for production
 const getCities = asyncHandler(async (req, res) => {
-  try {
-    const list = await City.find({ status: 'Active' }).sort({ name: 1 });
-    if (list && list.length > 0) {
-      return res.status(200).json(new ApiResponse(200, list, 'Delhi NCR Cities fetched'));
-    }
-  } catch (err) {}
-  return res.status(200).json(new ApiResponse(200, inMemoryCities, 'Delhi NCR Cities fetched'));
+  const list = await City.find({ status: 'Active' }).sort({ name: 1 });
+  return res.status(200).json(new ApiResponse(200, list, 'Cities fetched'));
 });
 
 const getCityBySlug = asyncHandler(async (req, res) => {

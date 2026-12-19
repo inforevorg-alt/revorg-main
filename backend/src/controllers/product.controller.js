@@ -59,27 +59,13 @@ let inMemoryProducts = [...sampleProducts];
 
 const getProducts = asyncHandler(async (req, res) => {
   const { category, search, status } = req.query;
-  try {
-    let query = {};
-    if (category) query.category = category;
-    if (status) query.status = status;
-    if (search) query.name = { $regex: search, $options: 'i' };
+  let query = {};
+  if (category) query.category = category;
+  if (status) query.status = status;
+  if (search) query.name = { $regex: search, $options: 'i' };
 
-    const products = await Product.find(query).sort({ createdAt: -1 });
-    if (products && products.length > 0) {
-      return res.status(200).json(new ApiResponse(200, products, 'Products fetched successfully'));
-    }
-  } catch (err) {
-    console.warn('[Product Controller] DB fetch fallback to in-memory');
-  }
-
-  // Fallback filtering in-memory
-  let filtered = [...inMemoryProducts];
-  if (category) filtered = filtered.filter(p => p.category === category);
-  if (status) filtered = filtered.filter(p => p.status === status);
-  if (search) filtered = filtered.filter(p => p.name.toLowerCase().includes(search.toLowerCase()));
-
-  return res.status(200).json(new ApiResponse(200, filtered, 'Products fetched successfully'));
+  const products = await Product.find(query).sort({ createdAt: -1 });
+  return res.status(200).json(new ApiResponse(200, products, 'Products fetched successfully'));
 });
 
 const getProductById = asyncHandler(async (req, res) => {
