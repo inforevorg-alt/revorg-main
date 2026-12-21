@@ -6,6 +6,14 @@ const categoryValidator = z.object({
     description: z.string().optional(),
     image: z.string().optional(),
     status: z.enum(['Active', 'Inactive']).optional(),
+    subcategories: z
+      .array(
+        z.object({
+          name: z.string(),
+          slug: z.string().optional(),
+        })
+      )
+      .optional(),
   }),
 });
 
