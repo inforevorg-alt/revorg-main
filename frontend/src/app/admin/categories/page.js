@@ -98,14 +98,9 @@ export default function AdminCategoriesPage() {
     try {
       if (editingCategory) {
         await categoryService.updateCategory(editingCategory._id || editingCategory.id, payload);
-      } else {
-        await categoryService.createCategory(payload);
-      }
-        const id = editingCategory._id || editingCategory.id;
-        await categoryService.updateCategory(id, form);
         toast.success("Category updated in Catalog!");
       } else {
-        await categoryService.createCategory(form);
+        await categoryService.createCategory(payload);
         toast.success("New category added to Catalog!");
       }
       setModalOpen(false);
