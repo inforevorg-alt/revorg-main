@@ -72,6 +72,7 @@ const sidebarMenuItems = [
   { name: "Blogs & Editorial", href: "/admin/blogs", icon: FileText },
   { name: "Products", href: "/admin/products", icon: Package },
   { name: "Categories", href: "/admin/categories", icon: Layers },
+  { name: "Subcategories", href: "/admin/subcategories", icon: Layers },
   { name: "Enquiries", href: "/admin/enquiries", icon: Inbox },
   { name: "Cities (SEO)", href: "/admin/cities", icon: MapPin },
   { name: "Testimonials", href: "/admin/testimonials", icon: MessageSquareQuote },

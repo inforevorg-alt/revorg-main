@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import Image from "next/image";
 import { MessageSquare, X, Send, Bot, Sparkles, CheckCircle2, Package, Gift, Award, Briefcase } from "lucide-react";
 import { enquiryService } from "@/services/enquiryService";
@@ -22,6 +23,12 @@ const SERVICES_LIST = [
 ];
 
 export default function FloatingWidgets() {
+  const pathname = usePathname();
+  if (pathname?.startsWith("/admin")) return null;
+  return <FloatingWidgetsInner />;
+}
+
+function FloatingWidgetsInner() {
   const [chatOpen, setChatOpen] = useState(false);
   const [messages, setMessages] = useState([]);
   const [inputValue, setInputValue] = useState("");

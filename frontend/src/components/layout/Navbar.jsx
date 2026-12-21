@@ -48,13 +48,17 @@ export default function Navbar({ onQuoteClick }) {
       return {
         ...link,
         hasDropdown: true,
-        dropdownItems: liveCategories.map((c) => ({
-          name: c.name,
-          desc: c.description || "",
-          icon: "Gift",
-          href: `/products?category=${encodeURIComponent(c.name)}`,
-          subcategories: c.subcategories || [],
-        })),
+        dropdownItems: liveCategories.map((c) => {
+          const catSlug = c.slug || c.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)+/g, "");
+          return {
+            name: c.name,
+            slug: catSlug,
+            desc: c.description || "",
+            icon: "Gift",
+            href: `/products/${catSlug}`,
+            subcategories: c.subcategories || [],
+          };
+        }),
       };
     }
     return link;
@@ -120,7 +124,7 @@ export default function Navbar({ onQuoteClick }) {
               {/* Rich Dropdown Menu: 5 items per column, then start next column from top */}
               {link.hasDropdown && activeDropdown === link.name && (
                 <div
-                  className={`absolute top-full left-1/2 -translate-x-1/2 bg-white border border-[#e4ddcf] rounded-2xl shadow-2xl p-3 mt-2 z-50 animate-in fade-in slide-in-from-top-2 duration-200 ${
+                  className={`absolute top-full left-1/2 -translate-x-1/2 bg-white border border-[#e4ddcf] rounded-2xl shadow-2xl p-3 pt-4 z-50 animate-in fade-in slide-in-from-top-2 duration-200 ${
                     link.dropdownItems.length > 5 ? "w-[560px]" : "w-80"
                   }`}
                 >
@@ -157,16 +161,19 @@ export default function Navbar({ onQuoteClick }) {
                           </Link>
                           {item.subcategories && item.subcategories.length > 0 && (
                             <div className="flex flex-wrap gap-1.5 mt-2 pl-11">
-                              {item.subcategories.map((sub) => (
-                                <Link
-                                  key={sub.slug || sub.name}
-                                  href={`/products?category=${encodeURIComponent(item.name)}&subcategory=${encodeURIComponent(sub.name)}`}
-                                  onClick={() => setActiveDropdown(null)}
-                                  className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#f0eadf] text-[#0b351e] hover:bg-[#0b351e] hover:text-white transition-colors"
-                                >
-                                  {sub.name}
-                                </Link>
-                              ))}
+                              {item.subcategories.map((sub) => {
+                                const subSlug = sub.slug || sub.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)+/g, "");
+                                return (
+                                  <Link
+                                    key={subSlug}
+                                    href={`/products/${item.slug || encodeURIComponent(item.name)}/${subSlug}`}
+                                    onClick={() => setActiveDropdown(null)}
+                                    className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#f0eadf] text-[#0b351e] hover:bg-[#0b351e] hover:text-white transition-colors"
+                                  >
+                                    {sub.name}
+                                  </Link>
+                                );
+                              })}
                             </div>
                           )}
                         </div>

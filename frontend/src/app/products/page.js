@@ -3,7 +3,7 @@
 import { useState, useMemo, useEffect, useRef, Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useParams } from "next/navigation";
 import {
   Search,
   SlidersHorizontal,
@@ -33,11 +33,14 @@ import { categoryService } from "@/services/categoryService";
 
 function ProductsPageContent() {
   const searchParams = useSearchParams();
-  const initialCategoryParam = searchParams.get("category");
+  const params = useParams();
+  const initialCategoryParam = params?.category || searchParams.get("category");
+  const initialSubcategoryParam = params?.subcategory || searchParams.get("subcategory");
 
   const [productsList, setProductsList] = useState(defaultProducts);
   const [categoriesList, setCategoriesList] = useState(defaultCategories);
   const [selectedCategory, setSelectedCategory] = useState("all");
+  const [selectedSubcategory, setSelectedSubcategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("popular");
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
@@ -64,6 +67,7 @@ function ProductsPageContent() {
             subtitle: c.description || "Curated enterprise collection",
             slug: c.slug || c.name.toLowerCase().replace(/\s+/g, "-"),
             image: c.image || "/images/categories/gift-boxes-hd.png",
+            subcategories: c.subcategories || [],
           })),
         ];
         setCategoriesList(formattedCats);
@@ -96,6 +100,12 @@ function ProductsPageContent() {
           return false;
         }
       }
+      // Subcategory match
+      if (selectedSubcategory !== "all") {
+        if ((product.subcategory || "").toLowerCase() !== selectedSubcategory.toLowerCase()) {
+          return false;
+        }
+      }
       // Search match
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
@@ -117,7 +127,7 @@ function ProductsPageContent() {
     }
 
     return list;
-  }, [selectedCategory, searchQuery, sortBy, productsList, categoriesList]);
+  }, [selectedCategory, selectedSubcategory, searchQuery, sortBy, productsList, categoriesList]);
 
   const handleOpenQuote = (product = null) => {
     setSelectedProductForQuote(product);
@@ -247,37 +257,57 @@ function ProductsPageContent() {
                 return (
                   <button
                     key={cat.id}
-                    onClick={() => setSelectedCategory(cat.id)}
-                    className={`group shrink-0 w-24 sm:w-28 md:w-auto p-2.5 rounded-2xl border transition-all duration-200 cursor-pointer flex flex-col items-center text-center ${
+                    onClick={() => {
+                      setSelectedCategory(cat.id);
+                      setSelectedSubcategory("all");
+                    }}
+                    className={`shrink-0 px-4 py-2 rounded-full border text-xs sm:text-sm font-medium transition-all duration-200 cursor-pointer whitespace-nowrap ${
                       isActive
-                        ? "bg-[#faf6ee] border-[#0b351e] shadow-md scale-102 ring-2 ring-[#0b351e]"
-                        : "bg-white border-[#e4ddcf] hover:border-[#0b351e]/50 hover:shadow-xs"
+                        ? "bg-[#0b351e] text-white border-[#0b351e] shadow-sm"
+                        : "bg-white text-[#474a44] border-[#e4ddcf] hover:border-[#0b351e]/50 hover:text-[#0b351e]"
                     }`}
                   >
-                    {/* Small Square Image Box */}
-                    <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-[#f4eee4] overflow-hidden mb-2 flex items-center justify-center shrink-0">
-                      <Image
-                        src={cat.image || "/images/categories/gift-boxes-hd.png"}
-                        alt={cat.title}
-                        fill
-                        className="object-cover group-hover:scale-105 transition-transform duration-300"
-                        sizes="(max-width: 640px) 80px, 100px"
-                        unoptimized={(cat.image || "").startsWith("http")}
-                      />
-                    </div>
-
-                    {/* Name Beneath Image */}
-                    <span
-                      className={`text-[11px] sm:text-xs font-medium leading-tight line-clamp-1 ${
-                        isActive ? "text-[#0b351e] font-bold" : "text-[#474a44] group-hover:text-[#0b351e]"
-                      }`}
-                    >
-                      {cat.title}
-                    </span>
+                    {cat.title}
                   </button>
                 );
               })}
             </div>
+
+            {selectedCategory !== "all" && (() => {
+              const activeCat = categoriesList.find((c) => c.id === selectedCategory);
+              const subs = activeCat?.subcategories || [];
+              if (subs.length === 0) return null;
+              return (
+                <div className="mt-3 pt-3 border-t border-[#e4ddcf]/70 flex flex-wrap items-center gap-2">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#77766d] mr-1">
+                    Subcategories:
+                  </span>
+                  <button
+                    onClick={() => setSelectedSubcategory("all")}
+                    className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+                      selectedSubcategory === "all"
+                        ? "bg-[#0b351e] text-white border-[#0b351e]"
+                        : "bg-[#faf6ee] text-[#0b351e] border-[#e4ddcf] hover:border-[#0b351e]"
+                    }`}
+                  >
+                    All
+                  </button>
+                  {subs.map((sub) => (
+                    <button
+                      key={sub.slug || sub.name}
+                      onClick={() => setSelectedSubcategory(sub.name)}
+                      className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+                        selectedSubcategory === sub.name
+                          ? "bg-[#0b351e] text-white border-[#0b351e]"
+                          : "bg-[#faf6ee] text-[#0b351e] border-[#e4ddcf] hover:border-[#0b351e]"
+                      }`}
+                    >
+                      {sub.name}
+                    </button>
+                  ))}
+                </div>
+              );
+            })()}
           </Container>
         </section>
 
@@ -291,6 +321,7 @@ function ProductsPageContent() {
                   {selectedCategory === "all"
                     ? "All Corporate Products"
                     : categoriesList.find((c) => c.id === selectedCategory || c.slug === selectedCategory)?.title || selectedCategory}
+                  {selectedSubcategory !== "all" ? ` / ${selectedSubcategory}` : ""}
                 </h2>
                 <p className="text-xs sm:text-sm text-[#77766d] mt-0.5">
                   Showing <span className="font-semibold text-[#0b351e]">{filteredProducts.length}</span> items

@@ -5,7 +5,7 @@ import Image from "next/image";
 import AdminLayout from "@/components/admin/AdminLayout";
 import { categoryService } from "@/services/categoryService";
 import { uploadService } from "@/services/uploadService";
-import { Plus, Search, Edit2, Trash2, CheckCircle2, Upload, Loader2, Image as ImageIcon } from "lucide-react";
+import { Plus, Search, Edit2, Trash2, CheckCircle2, Upload, Loader2, Image as ImageIcon, X } from "lucide-react";
 import toast from "react-hot-toast";
 
 export default function AdminCategoriesPage() {
@@ -16,6 +16,8 @@ export default function AdminCategoriesPage() {
   const [editingCategory, setEditingCategory] = useState(null);
   const [alertMsg, setAlertMsg] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [subModalOpen, setSubModalOpen] = useState(false);
+  const [subForm, setSubForm] = useState({ parentCategoryId: "", name: "" });
 
   const [form, setForm] = useState({
     name: "",
@@ -84,6 +86,36 @@ export default function AdminCategoriesPage() {
       status: c.status || "Active",
     });
     setModalOpen(true);
+  };
+
+  const handleOpenAddSub = () => {
+    setSubForm({
+      parentCategoryId: categories[0]?._id || categories[0]?.id || "",
+      name: "",
+    });
+    setSubModalOpen(true);
+  };
+
+  const handleSaveSubcategory = async (e) => {
+    e.preventDefault();
+    const targetCat = categories.find((c) => (c._id || c.id) === subForm.parentCategoryId);
+    if (!targetCat || !subForm.name.trim()) return;
+    const existingSubs = Array.isArray(targetCat.subcategories) ? targetCat.subcategories : [];
+    const updatedSubs = [...existingSubs, { name: subForm.name.trim() }];
+    try {
+      await categoryService.updateCategory(targetCat._id || targetCat.id, {
+        name: targetCat.name,
+        description: targetCat.description || "",
+        image: targetCat.image || "",
+        status: targetCat.status || "Active",
+        subcategories: updatedSubs,
+      });
+      toast.success(`Subcategory "${subForm.name.trim()}" added to ${targetCat.name}!`);
+      setSubModalOpen(false);
+      loadCategories();
+    } catch (err) {
+      toast.error(`Error: ${err.message}`);
+    }
   };
 
   const handleSave = async (e) => {
@@ -163,6 +195,13 @@ export default function AdminCategoriesPage() {
               className="px-4 py-2 bg-[#103B25] hover:bg-[#174F32] text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-xs whitespace-nowrap"
             >
               <Plus className="w-4 h-4" /> Add Category
+            </button>
+            <button
+              onClick={handleOpenAddSub}
+              disabled={categories.length === 0}
+              className="px-4 py-2 bg-[#F8F3E9] hover:bg-[#EFE6D5] text-[#103B25] border border-[#103B25]/25 text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-xs whitespace-nowrap disabled:opacity-50"
+            >
+              <Plus className="w-4 h-4" /> Add Subcategory
             </button>
           </div>
         </div>
@@ -347,6 +386,64 @@ export default function AdminCategoriesPage() {
                     className="px-5 py-2 text-xs font-semibold bg-[#103B25] text-white rounded-xl hover:bg-[#174F32]"
                   >
                     {editingCategory ? "Save Changes" : "Save "}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+        {subModalOpen && (
+          <div className="fixed inset-0 z-50 bg-[#17251B]/50 backdrop-blur-xs flex items-center justify-center p-4">
+            <div className="bg-white rounded-2xl border border-[#E9E1D2] shadow-2xl w-full max-w-md overflow-hidden">
+              <div className="px-6 py-4 border-b border-[#E9E1D2] flex items-center justify-between bg-[#F8F3E9]/50">
+                <h3 className="text-base font-bold text-[#17251B]">Add Subcategory</h3>
+                <button
+                  onClick={() => setSubModalOpen(false)}
+                  className="p-1 rounded-lg hover:bg-black/5 text-[#77766D] cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <form onSubmit={handleSaveSubcategory} className="p-6 space-y-4 text-xs">
+                <div>
+                  <label className="block font-semibold text-[#17251B] mb-1">Select Category *</label>
+                  <select
+                    required
+                    value={subForm.parentCategoryId}
+                    onChange={(e) => setSubForm({ ...subForm, parentCategoryId: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E1D2] bg-white focus:outline-hidden focus:border-[#103B25]"
+                  >
+                    {categories.map((c) => (
+                      <option key={c._id || c.id} value={c._id || c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-semibold text-[#17251B] mb-1">Subcategory Name *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Leather Kits"
+                    value={subForm.name}
+                    onChange={(e) => setSubForm({ ...subForm, name: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E1D2] focus:outline-hidden focus:border-[#103B25]"
+                  />
+                </div>
+                <div className="pt-3 flex items-center justify-end gap-3 border-t border-[#E9E1D2]">
+                  <button
+                    type="button"
+                    onClick={() => setSubModalOpen(false)}
+                    className="px-4 py-2 text-xs font-semibold text-[#77766D]"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-5 py-2 bg-[#103B25] hover:bg-[#174F32] text-white text-xs font-semibold rounded-xl cursor-pointer"
+                  >
+                    Save Subcategory
                   </button>
                 </div>
               </form>
