@@ -18,6 +18,11 @@ const productSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
+    subcategory: {
+      type: String,
+      default: '',
+      trim: true,
+    },
     price: {
       type: Number,
       required: true,

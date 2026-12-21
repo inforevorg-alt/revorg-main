@@ -58,9 +58,10 @@ const sampleProducts = [
 let inMemoryProducts = [...sampleProducts];
 
 const getProducts = asyncHandler(async (req, res) => {
-  const { category, search, status } = req.query;
+  const { category, subcategory, search, status } = req.query;
   let query = {};
   if (category) query.category = category;
+  if (subcategory) query.subcategory = subcategory;
   if (status) query.status = status;
   if (search) query.name = { $regex: search, $options: 'i' };
 

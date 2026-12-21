@@ -31,6 +31,12 @@ const categorySchema = new mongoose.Schema(
       enum: ['Active', 'Inactive'],
       default: 'Active',
     },
+    subcategories: [
+      {
+        name: { type: String, trim: true },
+        slug: { type: String, lowercase: true, trim: true },
+      },
+    ],
   },
   { timestamps: true }
 );

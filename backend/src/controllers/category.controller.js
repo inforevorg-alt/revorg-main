@@ -9,10 +9,18 @@ const getCategories = asyncHandler(async (req, res) => {
 });
 
 const createCategory = asyncHandler(async (req, res) => {
-  const { name, description, image, status } = req.body;
+  const { name, description, image, status, subcategories } = req.body;
   if (!name) throw new ApiError(400, 'Category name is required');
 
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+  const formattedSubs = Array.isArray(subcategories)
+    ? subcategories
+        .filter((s) => s && s.name && s.name.trim())
+        .map((s) => ({
+          name: s.name.trim(),
+          slug: s.slug || s.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, ''),
+        }))
+    : [];
 
   try {
     const cat = await Category.create({
@@ -22,6 +30,7 @@ const createCategory = asyncHandler(async (req, res) => {
       image: image || '/images/categories/gift-boxes-hd.png',
       status: status || 'Active',
       productCount: 0,
+      subcategories: formattedSubs,
     });
     return res.status(201).json(new ApiResponse(201, cat, 'Category created successfully in MongoDB'));
   } catch (err) {
