@@ -20,6 +20,7 @@ export default function AdminCategoriesPage() {
   const [form, setForm] = useState({
     name: "",
     description: "",
+    subcategoriesText: "",
     image: "/images/categories/gift-boxes-hd.png",
     status: "Active",
   });
@@ -78,6 +79,7 @@ export default function AdminCategoriesPage() {
     setForm({
       name: c.name,
       description: c.description || "",
+      subcategoriesText: (c.subcategories || []).map((s) => s.name).join(", "),
       image: c.image || "/images/categories/gift-boxes-hd.png",
       status: c.status || "Active",
     });
@@ -86,8 +88,19 @@ export default function AdminCategoriesPage() {
 
   const handleSave = async (e) => {
     e.preventDefault();
+    const subcategories = (form.subcategoriesText || "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .map((name) => ({ name }));
+    const payload = { ...form, subcategories };
+    delete payload.subcategoriesText;
     try {
       if (editingCategory) {
+        await categoryService.updateCategory(editingCategory._id || editingCategory.id, payload);
+      } else {
+        await categoryService.createCategory(payload);
+      }
         const id = editingCategory._id || editingCategory.id;
         await categoryService.updateCategory(id, form);
         toast.success("Category updated in Catalog!");
@@ -309,6 +322,19 @@ export default function AdminCategoriesPage() {
                     placeholder="Short description for storefront banners and navigation..."
                     value={form.description}
                     onChange={(e) => setForm({ ...form, description: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E1D2] focus:outline-hidden focus:border-[#103B25]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-[#17251B] mb-1">
+                    Subcategories <span className="text-xs font-normal text-[#77766D]">(comma separated)</span>
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Leather Kits, Tech Combos, Eco Boxes"
+                    value={form.subcategoriesText || ""}
+                    onChange={(e) => setForm({ ...form, subcategoriesText: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E1D2] focus:outline-hidden focus:border-[#103B25]"
                   />
                 </div>

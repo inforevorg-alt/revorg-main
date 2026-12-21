@@ -114,7 +114,7 @@ export default function HeroSection({ data, onWatchVideo, onExplore }) {
   const exploreBtnLink = data?.exploreBtnLink || "#categories";
 
   return (
-    <div className="relative w-full h-[82vh] min-h-[580px] max-h-[850px] flex flex-col justify-end overflow-hidden bg-[#17251B]">
+    <div className="relative w-full h-[68vh] min-h-[480px] sm:h-[75vh] sm:min-h-[540px] md:h-[82vh] md:min-h-[580px] max-h-[850px] flex flex-col justify-end overflow-hidden bg-[#17251B]">
       {/* 1. Full-Bleed Background Image Slider (No Video) */}
       {configuredSlides.map((slide, index) => (
         <div
@@ -134,7 +134,7 @@ export default function HeroSection({ data, onWatchVideo, onExplore }) {
             fetchPriority={index === 0 ? "high" : "low"}
             sizes="100vw"
             quality={80}
-            className="object-cover object-center"
+            className="object-cover object-[75%_center] sm:object-center"
           />
         </div>
       ))}

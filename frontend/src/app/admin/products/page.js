@@ -318,12 +318,28 @@ export default function AdminProductsPage() {
                     <label className="block font-semibold text-[#17251B] mb-1">Category *</label>
                     <select
                       value={formData.category}
-                      onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                      onChange={(e) => setFormData({ ...formData, category: e.target.value, subcategory: "" })}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E1D2] focus:outline-hidden focus:border-[#103B25] bg-white cursor-pointer"
                     >
                       {categories.map((c) => (
                         <option key={c._id || c.name} value={c.name}>
                           {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-[#17251B] mb-1">Subcategory</label>
+                    <select
+                      value={formData.subcategory || ""}
+                      onChange={(e) => setFormData({ ...formData, subcategory: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E1D2] focus:outline-hidden focus:border-[#103B25] bg-white cursor-pointer"
+                    >
+                      <option value="">Select Subcategory (Optional)</option>
+                      {(categories.find((c) => c.name === formData.category)?.subcategories || []).map((sub) => (
+                        <option key={sub.slug || sub.name} value={sub.name}>
+                          {sub.name}
                         </option>
                       ))}
                     </select>

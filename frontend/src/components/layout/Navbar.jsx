@@ -17,6 +17,7 @@ import BrandLogo from "@/components/layout/BrandLogo";
 import Button from "@/components/common/Button";
 import MobileMenu from "@/components/layout/MobileMenu";
 import { navigationLinks } from "@/data/navigation";
+import { categoryService } from "@/services/categoryService";
 
 const iconMap = {
   PackageCheck,
@@ -29,6 +30,35 @@ export default function Navbar({ onQuoteClick }) {
   const [activeDropdown, setActiveDropdown] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [liveCategories, setLiveCategories] = useState([]);
+
+  useEffect(() => {
+    categoryService
+      .getCategories()
+      .then((cats) => {
+        if (Array.isArray(cats)) {
+          setLiveCategories(cats.filter((c) => c.status !== "Inactive"));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const navItems = navigationLinks.map((link) => {
+    if (link.name === "Categories" && liveCategories.length > 0) {
+      return {
+        ...link,
+        hasDropdown: true,
+        dropdownItems: liveCategories.map((c) => ({
+          name: c.name,
+          desc: c.description || "",
+          icon: "Gift",
+          href: `/products?category=${encodeURIComponent(c.name)}`,
+          subcategories: c.subcategories || [],
+        })),
+      };
+    }
+    return link;
+  });
 
   useEffect(() => {
     const handleScroll = () => {
@@ -62,7 +92,7 @@ export default function Navbar({ onQuoteClick }) {
 
         {/* Center: Desktop Navigation Links */}
         <nav className="hidden lg:flex items-center space-x-8">
-          {navigationLinks.map((link) => (
+          {navItems.map((link) => (
             <div
               key={link.name}
               className="relative py-2 group"
@@ -104,27 +134,42 @@ export default function Navbar({ onQuoteClick }) {
                     {link.dropdownItems.map((item) => {
                       const IconComponent = iconMap[item.icon] || Gift;
                       return (
-                        <Link
-                          key={item.name}
-                          href={item.href}
-                          onClick={() => setActiveDropdown(null)}
-                          className="group/item flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#faf6ee] transition-all duration-150"
-                        >
-                          <div className="w-8 h-8 rounded-xl bg-[#f0eadf] group-hover/item:bg-[#0b351e] flex items-center justify-center shrink-0 transition-colors">
-                            <IconComponent className="w-4 h-4 text-[#0b351e] group-hover/item:text-white transition-colors" />
-                          </div>
-                          <div className="grow min-w-0">
-                            <div className="text-xs font-semibold text-[#17251b] group-hover/item:text-[#0b351e] transition-colors flex items-center justify-between">
-                              <span className="truncate">{item.name}</span>
-                              <ArrowRight className="w-3 h-3 opacity-0 -translate-x-2 group-hover/item:opacity-100 group-hover/item:translate-x-0 transition-all text-[#0b351e] shrink-0" />
+                        <div key={item.name} className="rounded-xl hover:bg-[#faf6ee] transition-all duration-150 px-3 py-2.5">
+                          <Link
+                            href={item.href}
+                            onClick={() => setActiveDropdown(null)}
+                            className="group/item flex items-center gap-3"
+                          >
+                            <div className="w-8 h-8 rounded-xl bg-[#f0eadf] group-hover/item:bg-[#0b351e] flex items-center justify-center shrink-0 transition-colors">
+                              <IconComponent className="w-4 h-4 text-[#0b351e] group-hover/item:text-white transition-colors" />
                             </div>
-                            {item.desc && (
-                              <p className="text-[10.5px] text-[#77766d] group-hover/item:text-[#77766d]/90 mt-0.5 font-normal truncate">
-                                {item.desc}
-                              </p>
-                            )}
-                          </div>
-                        </Link>
+                            <div className="grow min-w-0">
+                              <div className="text-xs font-semibold text-[#17251b] group-hover/item:text-[#0b351e] transition-colors flex items-center justify-between">
+                                <span className="truncate">{item.name}</span>
+                                <ArrowRight className="w-3 h-3 opacity-0 -translate-x-2 group-hover/item:opacity-100 group-hover/item:translate-x-0 transition-all text-[#0b351e] shrink-0" />
+                              </div>
+                              {item.desc && (
+                                <p className="text-[10.5px] text-[#77766d] group-hover/item:text-[#77766d]/90 mt-0.5 font-normal truncate">
+                                  {item.desc}
+                                </p>
+                              )}
+                            </div>
+                          </Link>
+                          {item.subcategories && item.subcategories.length > 0 && (
+                            <div className="flex flex-wrap gap-1.5 mt-2 pl-11">
+                              {item.subcategories.map((sub) => (
+                                <Link
+                                  key={sub.slug || sub.name}
+                                  href={`/products?category=${encodeURIComponent(item.name)}&subcategory=${encodeURIComponent(sub.name)}`}
+                                  onClick={() => setActiveDropdown(null)}
+                                  className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#f0eadf] text-[#0b351e] hover:bg-[#0b351e] hover:text-white transition-colors"
+                                >
+                                  {sub.name}
+                                </Link>
+                              ))}
+                            </div>
+                          )}
+                        </div>
                       );
                     })}
                   </div>
