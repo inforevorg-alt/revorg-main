@@ -44,6 +44,13 @@ export default function Navbar({ onQuoteClick }) {
       .catch(() => {});
   }, []);
 
+  useEffect(() => {
+    document.body.style.overflow = activeDropdown ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [activeDropdown]);
+
   const navItems = navigationLinks.map((link) => {
     if (link.name === "Categories" && liveCategories.length > 0) {
       return {
