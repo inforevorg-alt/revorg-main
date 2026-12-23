@@ -98,6 +98,7 @@ export default function AdminProductsPage() {
     setFormData({
       name: p.name,
       category: p.category,
+      subcategory: p.subcategory || "",
       price: p.price,
       moq: p.moq || 25,
       description: p.description || "",
