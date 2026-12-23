@@ -233,7 +233,7 @@ function ProductsPageContent() {
             {/* Horizontal Scrollable Row on Mobile, Grid on Larger Screens */}
             <div
               ref={categoryScrollRef}
-              className="flex md:grid md:grid-cols-7 gap-3 sm:gap-4 overflow-x-auto no-scrollbar pb-2 md:pb-0 scroll-smooth touch-pan-x select-none cursor-grab active:cursor-grabbing"
+              className="flex flex-wrap gap-2.5 sm:gap-3 pb-2"
               style={{ WebkitOverflowScrolling: "touch", scrollbarWidth: "none" }}
               onMouseDown={(e) => {
                 const el = categoryScrollRef.current;
