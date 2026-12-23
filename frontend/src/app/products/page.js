@@ -96,8 +96,13 @@ function ProductsPageContent() {
       // Category match
       if (selectedCategory !== "all") {
         const catObj = categoriesList.find((c) => c.id === selectedCategory || c.slug === selectedCategory);
-        if (catObj && (product.category || "").toLowerCase() !== catObj.title.toLowerCase()) {
-          return false;
+        if (catObj) {
+          const prodCat = (product.category || "").trim().toLowerCase();
+          const catTitle = (catObj.title || "").trim().toLowerCase();
+          const catSlug = (catObj.slug || "").trim().toLowerCase();
+          if (prodCat !== catTitle && prodCat !== catSlug) {
+            return false;
+          }
         }
       }
       // Subcategory match
