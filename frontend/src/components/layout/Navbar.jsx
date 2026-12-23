@@ -28,6 +28,7 @@ const iconMap = {
 
 export default function Navbar({ onQuoteClick }) {
   const [activeDropdown, setActiveDropdown] = useState(null);
+  const [hoveredCategory, setHoveredCategory] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [liveCategories, setLiveCategories] = useState([]);
@@ -123,62 +124,81 @@ export default function Navbar({ onQuoteClick }) {
 
               {/* Rich Dropdown Menu: 5 items per column, then start next column from top */}
               {link.hasDropdown && activeDropdown === link.name && (
-                <div
-                  className={`absolute top-full left-1/2 -translate-x-1/2 bg-white border border-[#e4ddcf] rounded-2xl shadow-2xl p-3 pt-4 z-50 animate-in fade-in slide-in-from-top-2 duration-200 ${
-                    link.dropdownItems.length > 5 ? "w-[560px]" : "w-80"
-                  }`}
-                >
-                  <div
-                    className={
-                      link.dropdownItems.length > 5
-                        ? "grid grid-cols-2 gap-x-4 gap-y-1"
-                        : "space-y-1"
-                    }
-                  >
-                    {link.dropdownItems.map((item) => {
-                      const IconComponent = iconMap[item.icon] || Gift;
-                      return (
-                        <div key={item.name} className="rounded-xl hover:bg-[#faf6ee] transition-all duration-150 px-3 py-2.5">
+                <div className="absolute top-full left-1/2 -translate-x-1/2 bg-white border border-[#e4ddcf] rounded-2xl shadow-2xl p-3 pt-4 z-50 animate-in fade-in slide-in-from-top-2 duration-200 w-[520px]">
+                  <div className="grid grid-cols-2 gap-3">
+                    {/* Left: Categories */}
+                    <div className="space-y-1 pr-2 border-r border-[#e4ddcf]">
+                      {link.dropdownItems.map((item, idx) => {
+                        const IconComponent = iconMap[item.icon] || Gift;
+                        const isHovered = (hoveredCategory || link.dropdownItems[0]?.name) === item.name;
+                        return (
                           <Link
+                            key={item.name}
                             href={item.href}
+                            onMouseEnter={() => setHoveredCategory(item.name)}
                             onClick={() => setActiveDropdown(null)}
-                            className="group/item flex items-center gap-3"
+                            className={`flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl transition-all duration-150 ${
+                              isHovered ? "bg-[#faf6ee] text-[#0b351e]" : "hover:bg-[#faf6ee]/60 text-[#17251b]"
+                            }`}
                           >
-                            <div className="w-8 h-8 rounded-xl bg-[#f0eadf] group-hover/item:bg-[#0b351e] flex items-center justify-center shrink-0 transition-colors">
-                              <IconComponent className="w-4 h-4 text-[#0b351e] group-hover/item:text-white transition-colors" />
-                            </div>
-                            <div className="grow min-w-0">
-                              <div className="text-xs font-semibold text-[#17251b] group-hover/item:text-[#0b351e] transition-colors flex items-center justify-between">
-                                <span className="truncate">{item.name}</span>
-                                <ArrowRight className="w-3 h-3 opacity-0 -translate-x-2 group-hover/item:opacity-100 group-hover/item:translate-x-0 transition-all text-[#0b351e] shrink-0" />
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                                isHovered ? "bg-[#0b351e] text-white" : "bg-[#f0eadf] text-[#0b351e]"
+                              }`}>
+                                <IconComponent className="w-3.5 h-3.5" />
                               </div>
-                              {item.desc && (
-                                <p className="text-[10.5px] text-[#77766d] group-hover/item:text-[#77766d]/90 mt-0.5 font-normal truncate">
-                                  {item.desc}
-                                </p>
-                              )}
+                              <span className="text-xs font-semibold truncate">{item.name}</span>
                             </div>
+                            <ChevronDown className="w-3.5 h-3.5 -rotate-90 text-[#77766d] shrink-0" />
                           </Link>
-                          {item.subcategories && item.subcategories.length > 0 && (
-                            <div className="flex flex-wrap gap-1.5 mt-2 pl-11">
-                              {item.subcategories.map((sub) => {
-                                const subSlug = sub.slug || sub.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)+/g, "");
-                                return (
-                                  <Link
-                                    key={subSlug}
-                                    href={`/products/${item.slug || encodeURIComponent(item.name)}/${subSlug}`}
-                                    onClick={() => setActiveDropdown(null)}
-                                    className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#f0eadf] text-[#0b351e] hover:bg-[#0b351e] hover:text-white transition-colors"
-                                  >
-                                    {sub.name}
-                                  </Link>
-                                );
-                              })}
+                        );
+                      })}
+                    </div>
+
+                    {/* Right: Subcategories of hovered category */}
+                    <div className="pl-1 flex flex-col justify-between">
+                      {(() => {
+                        const activeCat =
+                          link.dropdownItems.find((i) => i.name === hoveredCategory) ||
+                          link.dropdownItems[0];
+                        if (!activeCat) return null;
+                        const subs = activeCat.subcategories || [];
+                        return (
+                          <div>
+                            <div className="text-[10px] font-bold uppercase tracking-wider text-[#77766d] px-2 mb-2">
+                              {activeCat.name}
                             </div>
-                          )}
-                        </div>
-                      );
-                    })}
+                            {subs.length > 0 ? (
+                              <div className="space-y-1">
+                                {subs.map((sub) => {
+                                  const subSlug = sub.slug || sub.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)+/g, "");
+                                  return (
+                                    <Link
+                                      key={subSlug}
+                                      href={`/products/${activeCat.slug || encodeURIComponent(activeCat.name)}/${subSlug}`}
+                                      onClick={() => setActiveDropdown(null)}
+                                      className="flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-medium text-[#17251b] hover:bg-[#faf6ee] hover:text-[#0b351e] transition-colors"
+                                    >
+                                      <span>{sub.name}</span>
+                                      <ArrowRight className="w-3 h-3 text-[#0b351e]" />
+                                    </Link>
+                                  );
+                                })}
+                              </div>
+                            ) : (
+                              <Link
+                                href={activeCat.href}
+                                onClick={() => setActiveDropdown(null)}
+                                className="flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-medium text-[#0b351e] bg-[#faf6ee] hover:bg-[#f0eadf] transition-colors"
+                              >
+                                <span>Explore {activeCat.name}</span>
+                                <ArrowRight className="w-3 h-3" />
+                              </Link>
+                            )}
+                          </div>
+                        );
+                      })()}
+                    </div>
                   </div>
 
                   {/* Dropdown footer teaser */}
