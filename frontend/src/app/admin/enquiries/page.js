@@ -11,6 +11,7 @@ export default function AdminEnquiriesPage() {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
+  const [daysFilter, setDaysFilter] = useState("all");
   const [selectedEnquiry, setSelectedEnquiry] = useState(null);
 
   const loadEnquiries = async () => {
@@ -60,7 +61,15 @@ export default function AdminEnquiriesPage() {
       e.company?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       e.email?.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === "All" || e.status === statusFilter;
-    return matchesSearch && matchesStatus;
+    let matchesDays = true;
+    if (daysFilter !== "all" && e.createdAt) {
+      const days = parseInt(daysFilter, 10);
+      const cutoff = new Date();
+      cutoff.setHours(0, 0, 0, 0);
+      if (days > 1) cutoff.setDate(cutoff.getDate() - (days - 1));
+      matchesDays = new Date(e.createdAt) >= cutoff;
+    }
+    return matchesSearch && matchesStatus && matchesDays;
   });
 
   return (
@@ -99,6 +108,17 @@ export default function AdminEnquiriesPage() {
               <option value="Contacted">Contacted</option>
               <option value="Pending">Pending</option>
               <option value="Completed">Completed</option>
+            </select>
+
+            <select
+              value={daysFilter}
+              onChange={(e) => setDaysFilter(e.target.value)}
+              className="text-xs px-3 py-2 rounded-xl bg-[#F8F3E9]/60 border border-[#E9E1D2] text-[#17251B] focus:outline-hidden cursor-pointer"
+            >
+              <option value="all">All Time</option>
+              <option value="1">Today</option>
+              <option value="7">Last 7 Days</option>
+              <option value="30">Last 30 Days</option>
             </select>
           </div>
         </div>
@@ -139,7 +159,12 @@ export default function AdminEnquiriesPage() {
                         </span>
                       </td>
                       <td className="py-4 px-5 text-[#17251B] font-medium">
-                        {e.company || "Independent Client"}
+                        <div>{e.company || "Independent Client"}</div>
+                        {e.createdAt && (
+                          <div className="text-[10.5px] text-[#77766D] mt-0.5 font-normal">
+                            {new Date(e.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
+                          </div>
+                        )}
                       </td>
                       <td className="py-4 px-5 text-[#17251B] font-medium">
                         {e.product || e.category || "General Gifting"}
