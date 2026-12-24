@@ -113,7 +113,7 @@ export default function TrustedBrands() {
               <div>
                 <Quote className="w-5 h-5 text-[#c5b99f]/70 mb-2" />
                 <p className="text-xs sm:text-sm text-white/95 leading-relaxed italic font-sans min-h-[42px]">
-                  &ldquo;{current?.quote || ""}&rdquo;
+                  &ldquo;{current?.quote || current?.content || current?.message || current?.review || current?.text || ""}&rdquo;
                 </p>
               </div>
 
