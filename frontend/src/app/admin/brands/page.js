@@ -5,13 +5,14 @@ import Image from "next/image";
 import AdminLayout from "@/components/admin/AdminLayout";
 import { miscService } from "@/services/miscService";
 import { uploadService } from "@/services/uploadService";
-import { Plus, Trash2, CheckCircle2, Building2, Upload, Loader2, Sparkles } from "lucide-react";
+import { Plus, Trash2, Edit2, CheckCircle2, Building2, Upload, Loader2, Sparkles } from "lucide-react";
 import toast from "react-hot-toast";
 
 export default function AdminBrandsPage() {
   const [brands, setBrands] = useState([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
+  const [editingBrand, setEditingBrand] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [alertMsg, setAlertMsg] = useState("");
 
@@ -61,14 +62,30 @@ export default function AdminBrandsPage() {
     }
   };
 
+  const handleOpenEdit = (b) => {
+    setEditingBrand(b);
+    setForm({
+      name: b.name || b.logoText || "",
+      logoText: b.logoText || b.name || "",
+      logo: b.logo || "",
+      status: b.status || "Active",
+      priority: b.priority || 1,
+    });
+    setModalOpen(true);
+  };
+
   const handleSave = async (e) => {
     e.preventDefault();
     try {
+      if (editingBrand) {
+        await miscService.deleteBrand(editingBrand.id || editingBrand._id);
+      }
       await miscService.createBrand({
         ...form,
         logoText: form.logoText || form.name,
       });
-      toast.success("Brand added successfully!");
+      toast.success(editingBrand ? "Brand updated successfully!" : "Brand added successfully!");
+      setEditingBrand(null);
       setModalOpen(false);
       setForm({
         name: "",
@@ -133,13 +150,22 @@ export default function AdminBrandsPage() {
               key={b.id || b._id}
               className="group bg-white rounded-3xl p-5 border border-[#E9E1D2] shadow-xs text-center flex flex-col justify-between hover:border-[#103B25] hover:shadow-md transition-all relative"
             >
-              <button
-                onClick={() => handleDelete(b.id || b._id, b.name || b.logoText)}
-                className="absolute top-2.5 right-2.5 p-1 text-gray-300 hover:text-rose-600 rounded-lg transition-colors cursor-pointer opacity-0 group-hover:opacity-100"
-                title="Delete Brand"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-              </button>
+              <div className="absolute top-2.5 right-2.5 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                <button
+                  onClick={() => handleOpenEdit(b)}
+                  className="p-1 text-gray-400 hover:text-[#103B25] rounded-lg transition-colors cursor-pointer"
+                  title="Edit Brand"
+                >
+                  <Edit2 className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  onClick={() => handleDelete(b.id || b._id, b.name || b.logoText)}
+                  className="p-1 text-gray-300 hover:text-rose-600 rounded-lg transition-colors cursor-pointer"
+                  title="Delete Brand"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
 
               <div className="h-16 flex items-center justify-center font-bold text-lg text-[#103B25] font-serif">
                 {b.logo ? (

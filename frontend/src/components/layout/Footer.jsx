@@ -101,16 +101,16 @@ export default function Footer() {
               Follow Us
             </h2>
             <div className="flex items-center gap-3 text-white/80">
-              <a href="https://linkedin.com" target="_blank" rel="noreferrer" className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors" aria-label="LinkedIn">
+              <a href={contactInfo?.socialLinks?.linkedin || contactInfo?.linkedin || "https://linkedin.com"} target="_blank" rel="noreferrer" className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors" aria-label="LinkedIn">
                 <LinkedinIcon className="w-3.5 h-3.5" />
               </a>
-              <a href="https://instagram.com" target="_blank" rel="noreferrer" className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors" aria-label="Instagram">
+              <a href={contactInfo?.socialLinks?.instagram || contactInfo?.instagram || "https://instagram.com"} target="_blank" rel="noreferrer" className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors" aria-label="Instagram">
                 <InstagramIcon className="w-3.5 h-3.5" />
               </a>
-              <a href="https://youtube.com" target="_blank" rel="noreferrer" className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors" aria-label="YouTube">
+              <a href={contactInfo?.socialLinks?.youtube || contactInfo?.youtube || "https://youtube.com"} target="_blank" rel="noreferrer" className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors" aria-label="YouTube">
                 <YoutubeIcon className="w-3.5 h-3.5" />
               </a>
-              <a href="https://facebook.com" target="_blank" rel="noreferrer" className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors" aria-label="Facebook">
+              <a href={contactInfo?.socialLinks?.facebook || contactInfo?.facebook || "https://facebook.com"} target="_blank" rel="noreferrer" className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors" aria-label="Facebook">
                 <FacebookIcon className="w-3.5 h-3.5" />
               </a>
             </div>
