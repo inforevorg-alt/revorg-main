@@ -11,6 +11,7 @@ export default function TrustedBrands() {
   const [activeTestimonial, setActiveTestimonial] = useState(0);
   const [brandStartIndex, setBrandStartIndex] = useState(0);
   const [liveBrands, setLiveBrands] = useState([]);
+  const [liveTestimonials, setLiveTestimonials] = useState([]);
   const isHovered = useRef(false);
 
   useEffect(() => {
@@ -22,14 +23,23 @@ export default function TrustedBrands() {
         }
       })
       .catch(() => {});
+
+    miscService
+      .getTestimonials()
+      .then((data) => {
+        if (Array.isArray(data)) {
+          setLiveTestimonials(data.filter((t) => t.status !== "Inactive"));
+        }
+      })
+      .catch(() => {});
   }, []);
 
   // Auto-cycle through logos (showing 3 at a time) and reviews every 3.2 seconds
   useEffect(() => {
     const timer = setInterval(() => {
       if (isHovered.current) return;
-      if (testimonials.length > 0) {
-        setActiveTestimonial((prev) => (prev + 1) % testimonials.length);
+      if (liveTestimonials.length > 0) {
+        setActiveTestimonial((prev) => (prev + 1) % liveTestimonials.length);
       }
       if (liveBrands.length > 0) {
         setBrandStartIndex((prev) => (prev + 1) % liveBrands.length);
@@ -37,9 +47,9 @@ export default function TrustedBrands() {
     }, 3200);
 
     return () => clearInterval(timer);
-  }, [liveBrands.length]);
+  }, [liveBrands.length, liveTestimonials.length]);
 
-  const current = testimonials[activeTestimonial] || testimonials[0];
+  const current = liveTestimonials[activeTestimonial] || liveTestimonials[0];
 
   return (
     <section
@@ -93,6 +103,11 @@ export default function TrustedBrands() {
 
           {/* Right: Review Card with Auto-Scrolling Reviews */}
           <div className="lg:col-span-4 pl-0 lg:pl-2">
+            {liveTestimonials.length === 0 ? (
+              <div className="bg-[#145a32]/45 border border-white/20 rounded-2xl p-5 sm:p-6 backdrop-blur-md shadow-md flex items-center justify-center min-h-[175px] text-xs text-white/60">
+                No reviews added yet
+              </div>
+            ) : (
             <div className="bg-[#145a32]/45 border border-white/20 rounded-2xl p-5 sm:p-6 backdrop-blur-md relative shadow-md flex flex-col justify-between transition-all duration-500 min-h-[175px]">
               {/* Quote icon & text */}
               <div>
@@ -144,6 +159,7 @@ export default function TrustedBrands() {
                 </div>
               </div>
             </div>
+            )}
           </div>
         </div>
       </Container>
