@@ -5,44 +5,39 @@ import Image from "next/image";
 import { Quote } from "lucide-react";
 import Container from "@/components/common/Container";
 import { testimonials } from "@/data/testimonials";
-import {
-  GoogleLogo,
-  MicrosoftLogo,
-  TataLogo,
-  AmazonLogo,
-  InfosysLogo,
-  DeloitteLogo,
-  WiproLogo,
-  UberLogo,
-} from "@/components/common/BrandLogos";
-
-// All brand logos to cycle through 3 at a time
-const allBrands = [
-  { name: "Google", component: GoogleLogo },
-  { name: "Microsoft", component: MicrosoftLogo },
-  { name: "TATA", component: TataLogo },
-  { name: "Amazon", component: AmazonLogo },
-  { name: "Infosys", component: InfosysLogo },
-  { name: "Deloitte", component: DeloitteLogo },
-  { name: "Wipro", component: WiproLogo },
-  { name: "Uber", component: UberLogo },
-];
+import { miscService } from "@/services/miscService";
 
 export default function TrustedBrands() {
   const [activeTestimonial, setActiveTestimonial] = useState(0);
   const [brandStartIndex, setBrandStartIndex] = useState(0);
+  const [liveBrands, setLiveBrands] = useState([]);
   const isHovered = useRef(false);
+
+  useEffect(() => {
+    miscService
+      .getBrands()
+      .then((data) => {
+        if (Array.isArray(data)) {
+          setLiveBrands(data.filter((b) => b.status !== "Inactive"));
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   // Auto-cycle through logos (showing 3 at a time) and reviews every 3.2 seconds
   useEffect(() => {
     const timer = setInterval(() => {
       if (isHovered.current) return;
-      setActiveTestimonial((prev) => (prev + 1) % testimonials.length);
-      setBrandStartIndex((prev) => (prev + 1) % allBrands.length);
+      if (testimonials.length > 0) {
+        setActiveTestimonial((prev) => (prev + 1) % testimonials.length);
+      }
+      if (liveBrands.length > 0) {
+        setBrandStartIndex((prev) => (prev + 1) % liveBrands.length);
+      }
     }, 3200);
 
     return () => clearInterval(timer);
-  }, []);
+  }, [liveBrands.length]);
 
   const current = testimonials[activeTestimonial] || testimonials[0];
 
@@ -78,17 +73,28 @@ export default function TrustedBrands() {
           {/* Middle: Exactly 3 Logos in a clean horizontal row that smoothly auto-scroll / cycle */}
           <div className="lg:col-span-4 py-4 border-y lg:border-y-0 lg:border-x border-white/15 lg:px-8">
             <div className="grid grid-cols-3 gap-6 items-center justify-items-center transition-all duration-700">
-              {visibleBrands.map((brand) => {
-                const LogoComp = brand.component;
-                return (
+              {liveBrands.length === 0 ? (
+                <div className="col-span-3 text-xs text-white/60 text-center">No brands added yet</div>
+              ) : (
+                liveBrands.slice(brandStartIndex, brandStartIndex + 3).map((brand) => (
                   <div
-                    key={brand.name}
+                    key={brand._id || brand.id || brand.name}
                     className="text-white/85 hover:text-white transition-all duration-500 flex items-center justify-center h-10 w-full"
                   >
-                    <LogoComp className="h-7 sm:h-8 w-auto max-w-[105px] object-contain" />
+                    {brand.logo ? (
+                      <img
+                        src={brand.logo}
+                        alt={brand.name || brand.logoText || "Brand"}
+                        className="h-7 sm:h-8 w-auto max-w-[105px] object-contain"
+                      />
+                    ) : (
+                      <span className="text-sm sm:text-base font-serif font-bold tracking-wide">
+                        {brand.logoText || brand.name}
+                      </span>
+                    )}
                   </div>
-                );
-              })}
+                ))
+              )}
             </div>
           </div>
 
