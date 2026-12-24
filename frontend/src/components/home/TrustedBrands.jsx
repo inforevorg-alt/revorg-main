@@ -41,13 +41,6 @@ export default function TrustedBrands() {
 
   const current = testimonials[activeTestimonial] || testimonials[0];
 
-  // Get exactly 3 visible brands in a circular loop
-  const visibleBrands = [
-    allBrands[brandStartIndex % allBrands.length],
-    allBrands[(brandStartIndex + 1) % allBrands.length],
-    allBrands[(brandStartIndex + 2) % allBrands.length],
-  ];
-
   return (
     <section
       className="w-full bg-[#0b351e] text-[#faf6ee] py-14 lg:py-18 border-y border-[#145a32] overflow-hidden"
