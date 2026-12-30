@@ -1,11 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import { Heart, Send } from "lucide-react";
 
 export default function ProductCard({ product, onWishlistToggle, onQuoteClick }) {
   const [isLiked, setIsLiked] = useState(product.isFavorite || false);
+  const images = Array.from(
+    new Set([product.image, ...(Array.isArray(product.gallery) ? product.gallery : [])].filter(Boolean))
+  );
+  const [activeIdx, setActiveIdx] = useState(0);
+
+  useEffect(() => {
+    if (images.length <= 1) return;
+    const timer = setInterval(() => {
+      setActiveIdx((prev) => (prev + 1) % images.length);
+    }, 2500);
+    return () => clearInterval(timer);
+  }, [images.length]);
 
   const handleToggle = (e) => {
     e.preventDefault();
@@ -45,13 +57,25 @@ export default function ProductCard({ product, onWishlistToggle, onQuoteClick })
 
         <div className="relative w-full h-full flex items-center justify-center">
           <Image
-            src={product.image}
+            src={images[activeIdx] || product.image}
             alt={product.name}
             title={product.name}
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 16vw"
-            className="object-contain p-2 group-hover:scale-106 transition-transform duration-300"
+            className="object-contain p-2 group-hover:scale-106 transition-all duration-500"
           />
+          {images.length > 1 && (
+            <div className="absolute bottom-1 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1">
+              {images.map((_, i) => (
+                <span
+                  key={i}
+                  className={`h-1.5 rounded-full transition-all ${
+                    i === activeIdx ? "w-3 bg-[#0b351e]" : "w-1.5 bg-[#0b351e]/30"
+                  }`}
+                />
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Hover "Get Quote" Overlay Button */}

@@ -79,6 +79,30 @@ export default function AdminProductsPage() {
     }
   };
 
+  const handleGalleryUpload = async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    setUploading(true);
+    try {
+      const urls = [];
+      for (const file of files) {
+        const res = await uploadService.uploadImage(file);
+        if (res?.url) urls.push(res.url);
+      }
+      if (urls.length > 0) {
+        setFormData((prev) => ({
+          ...prev,
+          gallery: [...(prev.gallery || []), ...urls],
+        }));
+        toast.success(`${urls.length} gallery image(s) uploaded!`);
+      }
+    } catch (err) {
+      toast.error(`Gallery upload error: ${err.message}`);
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const handleOpenAdd = () => {
     setEditingProduct(null);
     setFormData({
@@ -103,6 +127,7 @@ export default function AdminProductsPage() {
       moq: p.moq || 25,
       description: p.description || "",
       image: p.image || "/images/products/insulated-bottle-hd.png",
+      gallery: Array.isArray(p.gallery) ? p.gallery : [],
       status: p.status || "Active",
     });
     setModalOpen(true);
@@ -412,6 +437,46 @@ export default function AdminProductsPage() {
                         className="hidden"
                       />
                     </label>
+                  </div>
+
+                  {/* Multiple Gallery Images */}
+                  <div className="pt-2">
+                    <label className="block font-semibold text-[#17251B] mb-1">
+                      Gallery Images <span className="text-[11px] font-normal text-[#77766D]">(Multiple for auto-scroll)</span>
+                    </label>
+                    <label className="inline-flex items-center gap-2 px-3 py-2 border border-dashed border-[#103B25]/40 rounded-xl bg-[#F8F3E9]/50 hover:bg-[#F8F3E9] cursor-pointer text-xs font-medium text-[#17251B] mb-2">
+                      <Upload className="w-3.5 h-3.5 text-[#103B25]" />
+                      <span>Upload Multiple Images</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        disabled={uploading}
+                        onChange={handleGalleryUpload}
+                        className="hidden"
+                      />
+                    </label>
+                    {(formData.gallery || []).length > 0 && (
+                      <div className="flex flex-wrap gap-2 mt-1">
+                        {formData.gallery.map((url, idx) => (
+                          <div key={idx} className="relative w-12 h-12 rounded-lg overflow-hidden border border-[#E9E1D2]">
+                            <img src={url} alt={`Gallery ${idx + 1}`} className="w-full h-full object-cover" />
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  gallery: prev.gallery.filter((_, i) => i !== idx),
+                                }))
+                              }
+                              className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-black/70 text-white text-[10px] flex items-center justify-center cursor-pointer"
+                            >
+                              ×
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
                   {/* Or Manual URL / Preview */}
